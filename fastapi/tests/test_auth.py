@@ -58,6 +58,22 @@ def test_login_requires_email_or_username(client: TestClient) -> None:
     assert response.status_code == 422
 
 
+def test_login_rejects_whitespace_identifier(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "   ", "password": "StrongPass123!"},
+    )
+    assert response.status_code == 422
+
+
+def test_login_rejects_email_and_username_together(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": "user@example.com", "username": "user", "password": "StrongPass123!"},
+    )
+    assert response.status_code == 422
+
+
 def test_login_with_username_success(client: TestClient, create_user) -> None:
     create_user(email="ecomadmin@example.com", password="ecom@123admin", role="admin")
 
